@@ -94,6 +94,20 @@ function isCholHaMoedDay(events: string[], hm: string, hd: number): boolean {
   return events.some((e) => e.includes('CH’’M') || e.includes('Chol') || e.includes('Hoshana Raba') || e.includes('Hoshana Rabbah'));
 }
 
+export function isChanukahDay(events: string[]): boolean {
+  return events.some((e) => e.includes('Chanukah day'));
+}
+
+export function calculateErevShabbatChanukahTimes(fridayShkia: Moment): { erev_mincha: string; erev_chanukah_lighting: string } {
+  const lighting = fridayShkia.clone().subtract(4, 'minute');
+  lighting.subtract(lighting.get('minute') % 5, 'minute'); // Round down to nearest 5 minutes
+  const mincha = lighting.clone().subtract(15, 'minute');
+  return {
+    erev_mincha: mincha.format('HH:mm'),
+    erev_chanukah_lighting: lighting.format('HH:mm'),
+  };
+}
+
 export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
   const shabbatDateStr = shabbat.format('YYYY-MM-DD');
   const sunday = shabbat.clone().add(1, 'day');
@@ -104,6 +118,7 @@ export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
   const shabbatInfo = hdates[shabbatDateStr];
   const shabbatEvents: string[] = shabbatInfo?.events || [];
   const isShabbatMevarchim = shabbatEvents.some((e: string) => e.includes('Mevarchim'));
+  const isShabbatChanukah = isChanukahDay(shabbatEvents);
   const isShabbatCholHaMoedSukkot = (shabbatInfo?.hm === 'Tishrei' && shabbatInfo?.hd >= 16 && shabbatInfo?.hd <= 21) ||
     shabbatEvents.some((e: string) => e.includes('Sukkot') && (e.includes('CH’’M') || e.includes('Chol')));
   const isShabbatCholHaMoedPesach = (shabbatInfo?.hm === 'Nisan' && shabbatInfo?.hd >= 16 && shabbatInfo?.hd <= 20) ||
@@ -111,6 +126,8 @@ export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
   const isShabbatCholHaMoed = isShabbatCholHaMoedSukkot || isShabbatCholHaMoedPesach;
 
   const roshChodeshDays: string[] = [];
+  const chanukahShacharitDays: string[] = [];
+  const chanukahEveningDays: string[] = [];
   const selichotDays: string[] = [];
   const otherSelichotDays: string[] = [];
   const fastDays: string[] = [];
@@ -141,6 +158,20 @@ export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
     const isRoshChodesh = events.some((e: string) => e.includes('Rosh Chodesh'));
     if (isRoshChodesh) {
       roshChodeshDays.push(shortDay);
+    }
+
+    // Check Chanukah morning (Shacharit 06:05 on Sun-Fri if curDate is Chanukah day 1..8)
+    if (isChanukahDay(events)) {
+      chanukahShacharitDays.push(shortDay);
+    }
+
+    // Check Chanukah weekday evening (Sun-Thu evening if curDate + 1 day is Chanukah day 1..8)
+    if (i < 5) {
+      const nextDateStr = curDate.clone().add(1, 'day').format('YYYY-MM-DD');
+      const nextEvents: string[] = hdates[nextDateStr]?.events || [];
+      if (isChanukahDay(nextEvents)) {
+        chanukahEveningDays.push(shortDay);
+      }
     }
 
     // Check Chol HaMoed
@@ -201,6 +232,16 @@ export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
   const hasRoshChodesh = roshChodeshDays.length > 0;
   const roshChodeshDaysStr = formatDaysRange(roshChodeshDays);
 
+  const hasChanukahShacharit = chanukahShacharitDays.length > 0;
+  const isFullWeekChanukahShacharit = chanukahShacharitDays.length === 6;
+  const hasPartialChanukahShacharit = hasChanukahShacharit && !isFullWeekChanukahShacharit;
+  const chanukahShacharitDaysStr = formatDaysRange(chanukahShacharitDays);
+
+  const hasChanukahEvenings = chanukahEveningDays.length > 0;
+  const isFullWeekChanukahEvenings = chanukahEveningDays.length === 5;
+  const hasPartialChanukahEvenings = hasChanukahEvenings && !isFullWeekChanukahEvenings;
+  const chanukahEveningDaysStr = formatDaysRange(chanukahEveningDays);
+
   const hasCholHaMoed = cholHaMoedDays.length > 0;
   const cholHaMoedDaysStr = formatDaysRange(cholHaMoedDays);
 
@@ -225,9 +266,20 @@ export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
 
   return {
     isShabbatMevarchim,
+    isShabbatChanukah,
     hasRoshChodesh,
     roshChodeshDays,
     roshChodeshDaysStr,
+    hasChanukahShacharit,
+    isFullWeekChanukahShacharit,
+    hasPartialChanukahShacharit,
+    chanukahShacharitDays,
+    chanukahShacharitDaysStr,
+    hasChanukahEvenings,
+    isFullWeekChanukahEvenings,
+    hasPartialChanukahEvenings,
+    chanukahEveningDays,
+    chanukahEveningDaysStr,
     hasCholHaMoed,
     cholHaMoedDays,
     cholHaMoedDaysStr,
@@ -374,6 +426,22 @@ export async function calculateTimes(params: any): Promise<any> {
 
   const weekHebrewInfo = await fetchHebrewCalendarWeekInfo(shabbat);
 
+  const is_shabbat_chanukah = params.is_shabbat_chanukah !== undefined
+    ? params.is_shabbat_chanukah === "true" || params.is_shabbat_chanukah === true
+    : weekHebrewInfo.isShabbatChanukah;
+
+  let erev_mincha_str = erev_mincha.format('HH:mm');
+  let erev_chanukah_lighting: string | undefined = params.erev_chanukah_lighting ?? undefined;
+  if (is_shabbat_chanukah) {
+    const friday = shabbat.clone().subtract(1, 'day');
+    const fridayShkia = params.friday_shkia
+      ? moment(params.friday_shkia, 'HH:mm')
+      : await fetchTime(friday, 'שקיעה מישורית');
+    const chanukahErev = calculateErevShabbatChanukahTimes(fridayShkia);
+    erev_mincha_str = chanukahErev.erev_mincha;
+    erev_chanukah_lighting = params.erev_chanukah_lighting ?? chanukahErev.erev_chanukah_lighting;
+  }
+
   const day_shacharit = moment('08:00', 'HH:mm');
   const day_mincha_1 = moment('12:45', 'HH:mm');
   if (isDst) {
@@ -428,6 +496,28 @@ export async function calculateTimes(params: any): Promise<any> {
   const rosh_chodesh_days = weekHebrewInfo.roshChodeshDays;
   const rosh_chodesh_days_str = params.rosh_chodesh_days_str ?? weekHebrewInfo.roshChodeshDaysStr;
 
+  const has_chanukah_shacharit = params.has_chanukah_shacharit !== undefined
+    ? params.has_chanukah_shacharit === "true" || params.has_chanukah_shacharit === true
+    : weekHebrewInfo.hasChanukahShacharit;
+  const is_full_week_chanukah_shacharit = params.is_full_week_chanukah_shacharit !== undefined
+    ? params.is_full_week_chanukah_shacharit === "true" || params.is_full_week_chanukah_shacharit === true
+    : (has_chanukah_shacharit && weekHebrewInfo.isFullWeekChanukahShacharit);
+  const has_partial_chanukah_shacharit = has_chanukah_shacharit && !is_full_week_chanukah_shacharit;
+  const chanukah_shacharit_days = weekHebrewInfo.chanukahShacharitDays;
+  const chanukah_shacharit_days_str = params.chanukah_shacharit_days_str ?? weekHebrewInfo.chanukahShacharitDaysStr;
+  const week_shacharit_chanukah = params.week_shacharit_chanukah ?? "06:05";
+
+  const has_chanukah_evenings = params.has_chanukah_evenings !== undefined
+    ? params.has_chanukah_evenings === "true" || params.has_chanukah_evenings === true
+    : weekHebrewInfo.hasChanukahEvenings;
+  const is_full_week_chanukah_evenings = params.is_full_week_chanukah_evenings !== undefined
+    ? params.is_full_week_chanukah_evenings === "true" || params.is_full_week_chanukah_evenings === true
+    : (has_chanukah_evenings && weekHebrewInfo.isFullWeekChanukahEvenings);
+  const has_partial_chanukah_evenings = has_chanukah_evenings && !is_full_week_chanukah_evenings;
+  const chanukah_evening_days = weekHebrewInfo.chanukahEveningDays;
+  const chanukah_evening_days_str = params.chanukah_evening_days_str ?? weekHebrewInfo.chanukahEveningDaysStr;
+  const week_arvit_2 = params.week_arvit_2 ?? (has_chanukah_evenings ? "17:45" : undefined);
+
   const has_selichot = params.has_selichot !== undefined
     ? params.has_selichot === "true" || params.has_selichot === true
     : weekHebrewInfo.hasSelichot;
@@ -465,7 +555,7 @@ export async function calculateTimes(params: any): Promise<any> {
     : weekHebrewInfo.isShabbatMevarchim;
   const shabbat_mevarchim = is_shabbat_mevarchim ? "שבת מברכים" : undefined;
 
-  let defaultShacharit1 = "06:15";
+  let defaultShacharit1 = is_full_week_chanukah_shacharit ? "06:05" : "06:15";
   let defaultShacharit2 = "07:10";
   let defaultShacharit3 = "יום ו 08:30";
   if (has_chol_hamoed || is_tisha_bav) {
@@ -480,8 +570,10 @@ export async function calculateTimes(params: any): Promise<any> {
     parsha: parsha,
     is_shabbat_mevarchim: is_shabbat_mevarchim,
     shabbat_mevarchim: shabbat_mevarchim,
+    is_shabbat_chanukah: is_shabbat_chanukah,
+    erev_chanukah_lighting: erev_chanukah_lighting,
     shabbat_special: params.shabbat_special ?? undefined,// calendar[shabbatDate].special,
-    erev_mincha: params.erev_mincha ?? erev_mincha.format('HH:mm'),
+    erev_mincha: params.erev_mincha ?? erev_mincha_str,
     day_shacharit: params.day_shacharit ?? day_shacharit.format('HH:mm'),
     sof_zman_shema: sof_zman_shema.format('HH:mm'),
     day_womens_shiur: params.day_womens_shiur ?? day_womens_shiur,
@@ -494,9 +586,20 @@ export async function calculateTimes(params: any): Promise<any> {
     week_shacharit_2: params.week_shacharit_2 ?? defaultShacharit2,
     week_shacharit_3: params.week_shacharit_3 ?? defaultShacharit3,
     week_shacharit_rh: params.week_shacharit_rh ?? "06:05",
+    week_shacharit_chanukah: week_shacharit_chanukah,
     has_rosh_chodesh: has_rosh_chodesh,
     rosh_chodesh_days: rosh_chodesh_days,
     rosh_chodesh_days_str: rosh_chodesh_days_str,
+    has_chanukah_shacharit: has_chanukah_shacharit,
+    is_full_week_chanukah_shacharit: is_full_week_chanukah_shacharit,
+    has_partial_chanukah_shacharit: has_partial_chanukah_shacharit,
+    chanukah_shacharit_days: chanukah_shacharit_days,
+    chanukah_shacharit_days_str: chanukah_shacharit_days_str,
+    has_chanukah_evenings: has_chanukah_evenings,
+    is_full_week_chanukah_evenings: is_full_week_chanukah_evenings,
+    has_partial_chanukah_evenings: has_partial_chanukah_evenings,
+    chanukah_evening_days: chanukah_evening_days,
+    chanukah_evening_days_str: chanukah_evening_days_str,
     has_chol_hamoed: has_chol_hamoed,
     chol_hamoed_days: chol_hamoed_days,
     chol_hamoed_days_str: chol_hamoed_days_str,
@@ -522,7 +625,8 @@ export async function calculateTimes(params: any): Promise<any> {
     has_erev_yom_kippur: weekHebrewInfo.hasErevYomKippur,
     erev_yom_kippur_day_str: weekHebrewInfo.erevYomKippurDayStr,
     week_mincha: week_mincha.format('HH:mm'),
-    week_arvit_1: week_arvit_1.format('HH:mm')
+    week_arvit_1: week_arvit_1.format('HH:mm'),
+    week_arvit_2: week_arvit_2
   }
 
   return calculatedParams;

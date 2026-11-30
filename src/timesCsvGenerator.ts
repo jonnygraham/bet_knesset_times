@@ -18,16 +18,25 @@ export const handler = async (event) => {
     }
 
     var csv = '';
-    const headRow = 'תאריך,פרשה,מנחה ערב שבת,שחרית,סוף זמן שמע,מנחה גדולה,מנחה קטנה,ערבית מוצ״ש,מנחה חול,ערבית חול,שחרית ר״ח,סליחות,צום,מנחה צום,ערבית צאת הצום\n';
+    const headRow = 'תאריך,פרשה,מנחה ערב שבת,שחרית,סוף זמן שמע,מנחה גדולה,מנחה קטנה,ערבית מוצ״ש,מנחה חול,ערבית חול,שחרית ר״ח,סליחות,צום,מנחה צום,ערבית צאת הצום,הדלקת נרות חנוכה ע״ש,חנוכה חול\n';
 
     csv = headRow;
     for(const timesData of times) {
-        const rhCol = timesData.has_rosh_chodesh ? `${timesData.rosh_chodesh_days_str} ${timesData.week_shacharit_rh}` : '';
-        const selichotCol = timesData.has_selichot ? `${timesData.selichot_days_str} ${timesData.week_selichot}` : '';
-        const fastCol = timesData.has_fast ? (timesData.is_tisha_bav ? 'תשעה באב (07:00, 08:30)' : `${timesData.fast_name} (${timesData.fast_days_str}) 06:05`) : '';
+        const rhCol = timesData.has_rosh_chodesh ? `"${timesData.rosh_chodesh_days_str} ${timesData.week_shacharit_rh}"` : '';
+        const selichotCol = timesData.has_selichot ? `"${timesData.selichot_days_str} ${timesData.week_selichot}"` : '';
+        const fastCol = timesData.has_fast ? (timesData.is_tisha_bav ? '"תשעה באב (07:00, 08:30)"' : `"${timesData.fast_name} (${timesData.fast_days_str}) 06:05"`) : '';
         const fastMinchaCol = timesData.has_fast ? (timesData.fast_mincha || '') : '';
         const fastArvitCol = timesData.has_fast ? (timesData.fast_arvit || '') : '';
-        const row = `${timesData.shabbat},${timesData.parsha},${timesData.erev_mincha},${timesData.day_shacharit},${timesData.sof_zman_shema},${timesData.day_mincha_1},${timesData.day_mincha_2},${timesData.motzash_arvit},${timesData.week_mincha},${timesData.week_arvit_1},${rhCol},${selichotCol},${fastCol},${fastMinchaCol},${fastArvitCol}\n`;
+        const chanukahErevCol = (timesData.is_shabbat_chanukah && timesData.erev_chanukah_lighting) ? timesData.erev_chanukah_lighting : '';
+        const chanukahParts: string[] = [];
+        if (timesData.has_chanukah_shacharit) {
+            chanukahParts.push(`שחרית (${timesData.chanukah_shacharit_days_str}) 06:05`);
+        }
+        if (timesData.has_chanukah_evenings) {
+            chanukahParts.push(`ערבית ב׳ (${timesData.chanukah_evening_days_str}) ${timesData.week_arvit_2}`);
+        }
+        const chanukahWeekCol = chanukahParts.length > 0 ? `"${chanukahParts.join(' | ')}"` : '';
+        const row = `${timesData.shabbat},${timesData.parsha},${timesData.erev_mincha},${timesData.day_shacharit},${timesData.sof_zman_shema},${timesData.day_mincha_1},${timesData.day_mincha_2},${timesData.motzash_arvit},${timesData.week_mincha},${timesData.week_arvit_1},${rhCol},${selichotCol},${fastCol},${fastMinchaCol},${fastArvitCol},${chanukahErevCol},${chanukahWeekCol}\n`;
         csv += row;
     }
 

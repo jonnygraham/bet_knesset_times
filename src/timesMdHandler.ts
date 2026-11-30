@@ -13,9 +13,16 @@ export function formatTimesMarkdown(times: any): string {
     title,
     'מנחה גדולה ערב שבת – 14:30',
     `מנחה ערב שבת – ${times.erev_mincha}`,
+  ];
+
+  if (times.is_shabbat_chanukah && times.erev_chanukah_lighting) {
+    lines.push(`הדלקת נרות חנוכה בבהכ"נ – ${times.erev_chanukah_lighting}`);
+  }
+
+  lines.push(
     'קבלת שבת וערבית',
     `שחרית – ${times.day_shacharit}`,
-  ];
+  );
 
   if (times.day_womens_shiur) {
     lines.push(`שיעור לנשים – ${times.day_womens_shiur}`);
@@ -45,9 +52,15 @@ export function formatTimesMarkdown(times: any): string {
   }
 
   // Shacharit
-  let shacharitLine = `שחרית – ${times.week_shacharit_1},  ${times.week_shacharit_2}`;
+  const shacharit1Display = times.is_full_week_chanukah_shacharit
+    ? `${times.week_shacharit_1} (חנוכה)`
+    : times.week_shacharit_1;
+  let shacharitLine = `שחרית – ${shacharit1Display},  ${times.week_shacharit_2}`;
   if (times.week_shacharit_3) {
     shacharitLine += `, ${times.week_shacharit_3}`;
+  }
+  if (times.has_partial_chanukah_shacharit) {
+    shacharitLine += `, חנוכה (${times.chanukah_shacharit_days_str}) ${times.week_shacharit_chanukah || '06:05'}`;
   }
   if (times.has_rosh_chodesh) {
     shacharitLine += `, ר"ח (${times.rosh_chodesh_days_str}) ${times.week_shacharit_rh}`;
@@ -59,6 +72,11 @@ export function formatTimesMarkdown(times: any): string {
 
   // Mincha
   let minchaLine = `מנחה – ${times.week_mincha}`;
+  if (times.is_full_week_chanukah_evenings) {
+    minchaLine += ' (הדלקת נרות חנוכה בין מנחה לערבית)';
+  } else if (times.has_partial_chanukah_evenings) {
+    minchaLine += ` (הדלקת נרות חנוכה בין מנחה לערבית: ${times.chanukah_evening_days_str})`;
+  }
   if (times.has_fast) {
     minchaLine += `, ${times.fast_name} ${times.fast_mincha}`;
   }
@@ -66,6 +84,11 @@ export function formatTimesMarkdown(times: any): string {
 
   // Arvit
   let arvitLine = `ערבית – ${times.week_arvit_1}`;
+  if (times.is_full_week_chanukah_evenings && times.week_arvit_2) {
+    arvitLine += `, ${times.week_arvit_2} (לאחר הדלקה בבית)`;
+  } else if (times.has_partial_chanukah_evenings && times.week_arvit_2) {
+    arvitLine += `, חנוכה (${times.chanukah_evening_days_str}) ${times.week_arvit_2} (לאחר הדלקה בבית)`;
+  }
   if (times.has_fast) {
     arvitLine += `, מוצאי ${times.fast_name} ${times.fast_arvit}`;
   }

@@ -253,7 +253,35 @@ Based on the schedule for **בית כנסת משכן לוי**, here are the time
 
 ---
 
-## 10. System Architecture & Distribution
+## 10. Chanukah Times & Rules (זמני תפילות חנוכה)
+
+Applies throughout the 8 nights and days of Chanukah (from Erev 25 Kislev through 2 Tevet, or 3 Tevet when Kislev has 29 days):
+
+### A. ערב שבת חנוכה (Erev Shabbat Chanukah)
+Applies on any Friday afternoon whose evening enters one of the 8 days of Chanukah (note: when 25 Kislev falls on Shabbat, **two consecutive Erev Shabbats** are affected — 1st candle and 8th candle):
+
+| Prayer / Event | Time Calculation | Notes & Halachic Rationale |
+| :--- | :--- | :--- |
+| **מנחה ערב שבת חנוכה** | $\text{Bet Knesset Lighting} - 15\text{ min}$<br>*(equivalently $\lfloor \text{Friday Shkia} - 4\text{ min} \rfloor_{5\text{ min}} - 15\text{ min}$)* | Advanced 5 min earlier than regular winter Erev Shabbat Mincha to allow 15 min for Mincha before lighting the Bet Knesset menorah prior to sunset (e.g. `16:20` when Friday Shkia is `16:39`; **`16:15`** when Friday Shkia is `16:36`) |
+| **הדלקת נרות חנוכה בבהכ״נ** | $\lfloor \text{Friday Shkia} - 4\text{ min} \rfloor_{5\text{ min}}$ | Lit in Bet Knesset immediately after Mincha and **before Friday Shkia** (4–8 min buffer before sunset), followed immediately by Kabbalat Shabbat & Arvit (e.g. `16:35` when Shkia is `16:39`; **`16:30`** when Shkia is `16:36`) |
+| **קבלת שבת וערבית** | מיד לאחר הדלקת נרות חנוכה בבהכ״נ | |
+
+*Note:* Congregants light Chanukah candles and Shabbat candles at home **before** coming to Mincha in Bet Knesset (official Mevo Horon candle lighting is ~28 min before Shkia, e.g. `16:08`–`16:11`; Plag HaMincha is ~`15:32`–`15:36`).
+
+### B. ימי חול של חנוכה (Weekdays of Chanukah)
+
+| Prayer / Event | Time | Schedule & Notes |
+| :--- | :--- | :--- |
+| **שחרית מניין ראשון (חנוכה)** | **`06:05`** | Applies throughout all weekday mornings of Chanukah (Days 1–8) to accommodate full *Hallel*, *Al HaNissim*, and Torah reading. Replaces `06:15` when the entire week (`א'-ו'`) is Chanukah; annotated with day letters (e.g. `חנוכה (א', ב') 06:05`) on partial weeks |
+| **שחרית מניינים נוספים** | `07:10`, יום ו׳ `08:30` | Remain at their regular times (also `06:05` on Rosh Chodesh Tevet) |
+| **מנחה חול** | לפי נוסחת החורף הרגילה (e.g. `16:20`) | Calculated as usual from earliest sunset of the week |
+| **הדלקת נרות חנוכה בבהכ״נ** | **בין מנחה לערבית** | Lit in Bet Knesset on weekday evenings (Sun–Thu evenings entering Chanukah Days 1–8) between Mincha and the first Maariv |
+| **ערבית מניין ראשון** | לפי נוסחת החורף הרגילה (e.g. `17:00`) | Immediately following Hadlakat Nerot in Bet Knesset |
+| **ערבית מניין שני (חנוכה)** | **`17:45`** | **Additional Maariv minyan** on all weekday evenings of Chanukah (Sun–Thu evenings entering Chanukah Days 1–8), timed **after Hadlakat Nerot at home** |
+
+---
+
+## 11. System Architecture & Distribution
 
 The system generates prayer times across 5 automated channels:
 
@@ -273,14 +301,14 @@ All services are mapped under a unified CloudFront distribution:
 
 ---
 
-### 11. Astronomical Data Query Parameter Rule (שליפת זמנים מלוח 2net מבוא חורון)
+### 12. Astronomical Data Query Parameter Rule (שליפת זמנים מלוח 2net מבוא חורון)
 
 When querying astronomical data from the **2net Mevo Horon portal** (`calendar.2net.co.il`), all automated calls, scripts, or references must include the explicit target date parameter (`&today=YYYYMMDD`) to ensure precise astronomical calculations and prevent falling back to the current machine date.
 בכל פנייה לשליפת נתונים אסטרונומיים מלוח 2net מבוא חורון יש לצרף את פרמטר התאריך המפורש: `&today=YYYYMMDD`.
 
 ---
 
-### 12. MyGabay Digital Board Upload Scheduling & Date Calculation Rules
+### 13. MyGabay Digital Board Upload Scheduling & Date Calculation Rules
 
 The digital prayer board uploads are automated via AWS EventBridge rules triggering the `/upload` endpoint:
 - **Thursday 18:00 UTC:** Triggers `upload=weekday` for the upcoming week's weekday schedule (Sunday–Friday).
