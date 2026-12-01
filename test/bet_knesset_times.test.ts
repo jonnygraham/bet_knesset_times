@@ -1,6 +1,6 @@
 import moment from 'moment';
 import { xml2js } from 'xml-js';
-import { isIsraelDst, calculateErevShabbatChanukahTimes, calculateTimes } from '../src/lookupTimes';
+import { isIsraelDst, calculateErevShabbatChanukahTimes, calculateMotzashChanukahArvit, calculateTimes } from '../src/lookupTimes';
 import { formatTimesMarkdown } from '../src/timesMdHandler';
 import { prepareShabbatTimes, prepareWeekdayTimes } from '../src/timesFileGenerator';
 
@@ -37,13 +37,18 @@ describe('Chanukah Erev Shabbat & Weekday rules', () => {
       erev_mincha: '16:15',
       erev_chanukah_lighting: '16:30',
     });
+
+    // Motzaei Shabbat Chanukah (Tzet HaKochavim 16:56 -> Arvit 17:00)
+    expect(calculateMotzashChanukahArvit(moment('16:56', 'HH:mm'))).toBe('17:00');
   });
 
   test('formats Markdown and 21-slot MyGabay XMLs for 2026 Vayeshev & Miketz Chanukah weeks', async () => {
     const vayeshev = await calculateTimes({ shabbat: '2026-12-05' });
     expect(vayeshev.is_shabbat_chanukah).toBe(true);
+    expect(vayeshev.is_motzash_chanukah).toBe(true);
     expect(vayeshev.erev_mincha).toBe('16:15');
     expect(vayeshev.erev_chanukah_lighting).toBe('16:30');
+    expect(vayeshev.motzash_arvit).toBe('17:00');
     expect(vayeshev.is_full_week_chanukah_shacharit).toBe(true);
     expect(vayeshev.week_shacharit_1).toBe('06:05');
     expect(vayeshev.is_full_week_chanukah_evenings).toBe(true);
@@ -52,6 +57,7 @@ describe('Chanukah Erev Shabbat & Weekday rules', () => {
     const mdVayeshev = formatTimesMarkdown(vayeshev);
     expect(mdVayeshev).toContain('מנחה ערב שבת – 16:15');
     expect(mdVayeshev).toContain('הדלקת נרות חנוכה בבהכ"נ – 16:30');
+    expect(mdVayeshev).toContain('ערבית מוצאי שבת – 17:00 (מוקדמת להדלקת נרות)');
     expect(mdVayeshev).toContain('שחרית – 06:05 (חנוכה)');
     expect(mdVayeshev).toContain('(הדלקת נרות חנוכה בין מנחה לערבית)');
     expect(mdVayeshev).toContain('17:45 (לאחר הדלקה בבית)');
@@ -64,8 +70,10 @@ describe('Chanukah Erev Shabbat & Weekday rules', () => {
 
     const miketz = await calculateTimes({ shabbat: '2026-12-12' });
     expect(miketz.is_shabbat_chanukah).toBe(true);
+    expect(miketz.is_motzash_chanukah).toBe(false);
     expect(miketz.erev_mincha).toBe('16:15');
     expect(miketz.erev_chanukah_lighting).toBe('16:30');
+    expect(miketz.motzash_arvit).toBe('17:17');
     // Weekdays following Shabbat Zot Chanukah (3-8 Tevet) are regular non-Chanukah days
     expect(miketz.has_chanukah_shacharit).toBe(false);
     expect(miketz.has_chanukah_evenings).toBe(false);

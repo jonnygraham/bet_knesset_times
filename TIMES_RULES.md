@@ -18,7 +18,7 @@
 | **מנחה גדולה שבת** | `12:45` (Winter) / `13:15` (Summer / DST) | Controlled by `dst` parameter |
 | **שיעור הרב פרל** | $\text{Mincha Gedola} + 20\text{ min}$ | `13:05` (Winter) / `13:35` (Summer) |
 | **מנחה קטנה שבת** | $\text{Shabbat Shkia} - 40\text{ min}$, rounded down to nearest 5 min | Followed by Seudah Shlishit |
-| **ערבית מוצאי שבת** | צאת השבת | Fetched directly from 2net |
+| **ערבית מוצאי שבת** | צאת השבת *(או מוקדמת במוצ״ש חנוכה – ראו סעיף 10)* | Fetched directly from 2net (`צאת הכוכבים + 3–7 דק׳` במוצ״ש חנוכה) |
 
 ### כללי שעון קיץ / שעון חורף (Summer & Winter Schedule Rules)
 - **שחרית שבת:** מתחילה בשעה **`08:00`** בשעון חורף (Wintertime), ובשעה **`08:30`** בשעון קיץ (Summertime – כאשר מזיזים את השעון שעה אחת קדימה / clocks 1 hour forward).
@@ -268,7 +268,15 @@ Applies on any Friday afternoon whose evening enters one of the 8 days of Chanuk
 
 *Note:* Congregants light Chanukah candles and Shabbat candles at home **before** coming to Mincha in Bet Knesset (official Mevo Horon candle lighting is ~28 min before Shkia, e.g. `16:08`–`16:11`; Plag HaMincha is ~`15:32`–`15:36`).
 
-### B. ימי חול של חנוכה (Weekdays of Chanukah)
+### B. מוצאי שבת חנוכה (Motzaei Shabbat Chanukah)
+Applies **only** when Saturday night enters one of the 8 days of Chanukah (i.e. when Sunday = `Shabbat + 1 day` is `Chanukah day 1` through `Chanukah day 8`).  
+*(Does **not** apply when the 8th day of Chanukah — Zot Chanukah — falls on Shabbat itself, since Chanukah concludes at Motzaei Shabbat; e.g. in 5787 / Dec 2026 it applies to Motzaei Shabbat Vayeshev `2026-12-05`, **not** Motzaei Shabbat Miketz `2026-12-12`.)*
+
+| Prayer / Event | Time Calculation | Notes & Halachic Rationale |
+| :--- | :--- | :--- |
+| **ערבית מוצאי שבת חנוכה** | $\lceil \text{Shabbat Tzet HaKochavim} + 3\text{ min} \rceil_{5\text{ min}}$ | Advanced earlier than regular `צאת השבת` (`~15 min` earlier — shortly after 2net `צאת הכוכבים`, rounded up to a 5-min mark, e.g. `16:56` $\rightarrow$ **`17:00`**) followed by Hadlakat Nerot in Bet Knesset so congregants can return home promptly to light Chanukah candles |
+
+### C. ימי חול של חנוכה (Weekdays of Chanukah)
 
 | Prayer / Event | Time | Schedule & Notes |
 | :--- | :--- | :--- |

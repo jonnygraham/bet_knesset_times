@@ -32,7 +32,9 @@ export function formatTimesMarkdown(times: any): string {
     `מנחה גדולה – ${times.day_mincha_1}`,
     `שיעור – הרב מנחם פרל – ${times.day_mincha_1_shiur}`,
     `מנחה קטנה – ${times.day_mincha_2}`,
-    `ערבית מוצאי שבת – ${times.motzash_arvit}`,
+    times.is_motzash_chanukah
+      ? `ערבית מוצאי שבת – ${times.motzash_arvit} (מוקדמת להדלקת נרות)`
+      : `ערבית מוצאי שבת – ${times.motzash_arvit}`,
     'שבת שלום',
     '',
     'זמני תפילות ימי חול',

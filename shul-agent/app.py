@@ -198,7 +198,7 @@ def _get_agent(model: str = MODELS[0]):
             "      מנחה וקבלת שבת: {erev_mincha}\n"
             "      (If is_shabbat_chanukah is true, add line: הדלקת נרות חנוכה בבהכ\"נ: {erev_chanukah_lighting})\n"
             "      מנחה שבת: {day_mincha_2}\n"
-            "      ערבית מוצאי שבת: {motzash_arvit}\n"
+            "      ערבית מוצאי שבת: {motzash_arvit} (if is_motzash_chanukah is true, append: – מוקדמת להדלקת נרות חנוכה)\n"
             "      (If has_chanukah_shacharit is true, add line: שחרית חנוכה (מניין ראשון): 06:05)\n"
             "      מנחה (ימי חול): {week_mincha} (if has_chanukah_evenings is true, append: – הדלקת נרות חנוכה בין מנחה לערבית)\n"
             "      ערבית (ימי חול): {week_arvit_1} (if has_chanukah_evenings is true, append: , מניין נוסף 17:45 לאחר הדלקה בבית)\n"

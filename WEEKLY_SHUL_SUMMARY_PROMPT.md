@@ -39,7 +39,7 @@ Construct the message in Hebrew with this EXACT structure:
 מנחה וקבלת שבת: <erev_mincha>
 <IF is_shabbat_chanukah IS TRUE: הדלקת נרות חנוכה בבהכ"נ: <erev_chanukah_lighting>>
 מנחה שבת: <day_mincha_2>
-ערבית מוצאי שבת: <motzash_arvit>
+ערבית מוצאי שבת: <motzash_arvit><IF is_motzash_chanukah IS TRUE: (מוקדמת להדלקת נרות חנוכה)>
 <IF has_chanukah_shacharit IS TRUE: שחרית חנוכה (מניין ראשון): 06:05>
 מנחה (ימי חול): <week_mincha><IF has_chanukah_evenings IS TRUE: (הדלקת נרות חנוכה בין מנחה לערבית)>
 ערבית (ימי חול): <week_arvit_1><IF has_chanukah_evenings IS TRUE:, מניין נוסף 17:45 (לאחר הדלקה בבית)>

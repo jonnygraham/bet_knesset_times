@@ -108,17 +108,28 @@ export function calculateErevShabbatChanukahTimes(fridayShkia: Moment): { erev_m
   };
 }
 
+export function calculateMotzashChanukahArvit(tzetHaKochavim: Moment): string {
+  const arvit = tzetHaKochavim.clone().add(3, 'minute');
+  if (arvit.get('minute') % 5 > 0) {
+    arvit.add(5 - (arvit.get('minute') % 5), 'minute'); // Round up to nearest 5 minutes (3–7 min after Tzet HaKochavim)
+  }
+  return arvit.format('HH:mm');
+}
+
 export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
   const shabbatDateStr = shabbat.format('YYYY-MM-DD');
   const sunday = shabbat.clone().add(1, 'day');
+  const sundayDateStr = sunday.format('YYYY-MM-DD');
   const nextShabbat = shabbat.clone().add(7, 'day');
 
   const hdates = await fetchHebcalHdates(shabbat, nextShabbat);
 
   const shabbatInfo = hdates[shabbatDateStr];
   const shabbatEvents: string[] = shabbatInfo?.events || [];
+  const sundayEvents: string[] = hdates[sundayDateStr]?.events || [];
   const isShabbatMevarchim = shabbatEvents.some((e: string) => e.includes('Mevarchim'));
   const isShabbatChanukah = isChanukahDay(shabbatEvents);
+  const isMotzashChanukah = isChanukahDay(sundayEvents);
   const isShabbatCholHaMoedSukkot = (shabbatInfo?.hm === 'Tishrei' && shabbatInfo?.hd >= 16 && shabbatInfo?.hd <= 21) ||
     shabbatEvents.some((e: string) => e.includes('Sukkot') && (e.includes('CH’’M') || e.includes('Chol')));
   const isShabbatCholHaMoedPesach = (shabbatInfo?.hm === 'Nisan' && shabbatInfo?.hd >= 16 && shabbatInfo?.hd <= 20) ||
@@ -267,6 +278,7 @@ export async function fetchHebrewCalendarWeekInfo(shabbat: Moment) {
   return {
     isShabbatMevarchim,
     isShabbatChanukah,
+    isMotzashChanukah,
     hasRoshChodesh,
     roshChodeshDays,
     roshChodeshDaysStr,
@@ -457,7 +469,18 @@ export async function calculateTimes(params: any): Promise<any> {
     ? undefined
     : day_shacharit.clone().add(2, 'hour').format('HH:mm');
 
-  const motzash_arvit = await fetchTime(shabbat, 'צאת השבת');
+  const motzash_tzeit_hashabbat = await fetchTime(shabbat, 'צאת השבת');
+  const is_motzash_chanukah = params.is_motzash_chanukah !== undefined
+    ? params.is_motzash_chanukah === "true" || params.is_motzash_chanukah === true
+    : weekHebrewInfo.isMotzashChanukah;
+
+  let motzash_arvit_str = motzash_tzeit_hashabbat.format('HH:mm');
+  if (is_motzash_chanukah) {
+    const shabbatTzetKochavim = params.shabbat_tzet_hakochavim
+      ? moment(params.shabbat_tzet_hakochavim, 'HH:mm')
+      : await fetchTime(shabbat, 'צאת הכוכבים');
+    motzash_arvit_str = calculateMotzashChanukahArvit(shabbatTzetKochavim);
+  }
 
   // Weekday times
 
@@ -571,6 +594,7 @@ export async function calculateTimes(params: any): Promise<any> {
     is_shabbat_mevarchim: is_shabbat_mevarchim,
     shabbat_mevarchim: shabbat_mevarchim,
     is_shabbat_chanukah: is_shabbat_chanukah,
+    is_motzash_chanukah: is_motzash_chanukah,
     erev_chanukah_lighting: erev_chanukah_lighting,
     shabbat_special: params.shabbat_special ?? undefined,// calendar[shabbatDate].special,
     erev_mincha: params.erev_mincha ?? erev_mincha_str,
@@ -581,7 +605,8 @@ export async function calculateTimes(params: any): Promise<any> {
     day_mincha_1: params.day_mincha_1 ?? day_mincha_1.format('HH:mm'),
     day_mincha_1_shiur: params.day_mincha_1_shiur ?? day_mincha_1_shiur.format('HH:mm'),
     day_mincha_2: params.day_mincha_2 ?? day_mincha_2.format('HH:mm'),
-    motzash_arvit: motzash_arvit.format('HH:mm'),
+    motzash_arvit: params.motzash_arvit ?? motzash_arvit_str,
+    motzash_tzeit_hashabbat: motzash_tzeit_hashabbat.format('HH:mm'),
     week_shacharit_1: params.week_shacharit_1 ?? defaultShacharit1,
     week_shacharit_2: params.week_shacharit_2 ?? defaultShacharit2,
     week_shacharit_3: params.week_shacharit_3 ?? defaultShacharit3,

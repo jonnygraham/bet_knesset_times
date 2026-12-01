@@ -228,7 +228,7 @@ export function prepareShabbatTimes(times) {
     { text: 'שיעור הרב פרל', time: times.day_mincha_1_shiur, active: true },
     { text: 'מנחה קטנה', time: times.day_mincha_2, active: true },
     ...range(0, 3).map(() => EMPTY_TIME_ROW),
-    { text: 'ערבית מוצ"ש', time: times.motzash_arvit, active: true },
+    { text: times.is_motzash_chanukah ? 'ערבית מוצ"ש (הדלקת נרות)' : 'ערבית מוצ"ש', time: times.motzash_arvit, active: true },
     ...range(0, 5).map(() => EMPTY_TIME_ROW),
   ];
   return convertToXML(data);
