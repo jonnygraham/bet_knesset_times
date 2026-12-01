@@ -38,8 +38,8 @@ describe('Chanukah Erev Shabbat & Weekday rules', () => {
       erev_chanukah_lighting: '16:30',
     });
 
-    // Motzaei Shabbat Chanukah (Tzet HaKochavim 16:56 -> Arvit 17:00)
-    expect(calculateMotzashChanukahArvit(moment('16:56', 'HH:mm'))).toBe('17:00');
+    // Motzaei Shabbat Chanukah (Tzet HaKochavim 16:56, Tzet HaShabbat 17:15 -> Arvit 17:05)
+    expect(calculateMotzashChanukahArvit(moment('16:56', 'HH:mm'), moment('17:15', 'HH:mm'))).toBe('17:05');
   });
 
   test('formats Markdown and 21-slot MyGabay XMLs for 2026 Vayeshev & Miketz Chanukah weeks', async () => {
@@ -48,7 +48,7 @@ describe('Chanukah Erev Shabbat & Weekday rules', () => {
     expect(vayeshev.is_motzash_chanukah).toBe(true);
     expect(vayeshev.erev_mincha).toBe('16:15');
     expect(vayeshev.erev_chanukah_lighting).toBe('16:30');
-    expect(vayeshev.motzash_arvit).toBe('17:00');
+    expect(vayeshev.motzash_arvit).toBe('17:05');
     expect(vayeshev.is_full_week_chanukah_shacharit).toBe(true);
     expect(vayeshev.week_shacharit_1).toBe('06:05');
     expect(vayeshev.is_full_week_chanukah_evenings).toBe(true);
@@ -57,7 +57,7 @@ describe('Chanukah Erev Shabbat & Weekday rules', () => {
     const mdVayeshev = formatTimesMarkdown(vayeshev);
     expect(mdVayeshev).toContain('מנחה ערב שבת – 16:15');
     expect(mdVayeshev).toContain('הדלקת נרות חנוכה בבהכ"נ – 16:30');
-    expect(mdVayeshev).toContain('ערבית מוצאי שבת – 17:00 (מוקדמת להדלקת נרות)');
+    expect(mdVayeshev).toContain('ערבית מוצאי שבת – 17:05 (מוקדמת להדלקת נרות)');
     expect(mdVayeshev).toContain('שחרית – 06:05 (חנוכה)');
     expect(mdVayeshev).toContain('(הדלקת נרות חנוכה בין מנחה לערבית)');
     expect(mdVayeshev).toContain('17:45 (לאחר הדלקה בבית)');

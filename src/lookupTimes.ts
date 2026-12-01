@@ -108,11 +108,18 @@ export function calculateErevShabbatChanukahTimes(fridayShkia: Moment): { erev_m
   };
 }
 
-export function calculateMotzashChanukahArvit(tzetHaKochavim: Moment): string {
-  const arvit = tzetHaKochavim.clone().add(3, 'minute');
-  if (arvit.get('minute') % 5 > 0) {
-    arvit.add(5 - (arvit.get('minute') % 5), 'minute'); // Round up to nearest 5 minutes (3–7 min after Tzet HaKochavim)
+export function calculateMotzashChanukahArvit(tzetHaKochavim: Moment, tzetHaShabbat: Moment): string {
+  // Rule: advance earlier (~10 min before Tzet HaShabbat, rounded to nearest 5 min),
+  // provided it starts after Tzet HaKochavim and finishes after Tzet HaShabbat.
+  const target = tzetHaShabbat.clone().subtract(8, 'minute');
+  target.subtract(target.get('minute') % 5, 'minute'); // Nearest 5-min mark to (tzetHaShabbat - 10m), i.e. 8–12m before Tzet HaShabbat
+
+  const earliestAllowed = tzetHaKochavim.clone().add(1, 'minute');
+  if (earliestAllowed.get('minute') % 5 > 0) {
+    earliestAllowed.add(5 - (earliestAllowed.get('minute') % 5), 'minute');
   }
+
+  const arvit = target.isBefore(earliestAllowed) ? earliestAllowed : target;
   return arvit.format('HH:mm');
 }
 
@@ -479,7 +486,7 @@ export async function calculateTimes(params: any): Promise<any> {
     const shabbatTzetKochavim = params.shabbat_tzet_hakochavim
       ? moment(params.shabbat_tzet_hakochavim, 'HH:mm')
       : await fetchTime(shabbat, 'צאת הכוכבים');
-    motzash_arvit_str = calculateMotzashChanukahArvit(shabbatTzetKochavim);
+    motzash_arvit_str = calculateMotzashChanukahArvit(shabbatTzetKochavim, motzash_tzeit_hashabbat);
   }
 
   // Weekday times

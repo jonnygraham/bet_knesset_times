@@ -18,7 +18,7 @@
 | **מנחה גדולה שבת** | `12:45` (Winter) / `13:15` (Summer / DST) | Controlled by `dst` parameter |
 | **שיעור הרב פרל** | $\text{Mincha Gedola} + 20\text{ min}$ | `13:05` (Winter) / `13:35` (Summer) |
 | **מנחה קטנה שבת** | $\text{Shabbat Shkia} - 40\text{ min}$, rounded down to nearest 5 min | Followed by Seudah Shlishit |
-| **ערבית מוצאי שבת** | צאת השבת *(או מוקדמת במוצ״ש חנוכה – ראו סעיף 10)* | Fetched directly from 2net (`צאת הכוכבים + 3–7 דק׳` במוצ״ש חנוכה) |
+| **ערבית מוצאי שבת** | צאת השבת *(או מוקדמת ב-~10 דק׳ במוצ״ש חנוכה – ראו סעיף 10)* | Fetched directly from 2net |
 
 ### כללי שעון קיץ / שעון חורף (Summer & Winter Schedule Rules)
 - **שחרית שבת:** מתחילה בשעה **`08:00`** בשעון חורף (Wintertime), ובשעה **`08:30`** בשעון קיץ (Summertime – כאשר מזיזים את השעון שעה אחת קדימה / clocks 1 hour forward).
@@ -274,7 +274,7 @@ Applies **only** when Saturday night enters one of the 8 days of Chanukah (i.e. 
 
 | Prayer / Event | Time Calculation | Notes & Halachic Rationale |
 | :--- | :--- | :--- |
-| **ערבית מוצאי שבת חנוכה** | $\lceil \text{Shabbat Tzet HaKochavim} + 3\text{ min} \rceil_{5\text{ min}}$ | Advanced earlier than regular `צאת השבת` (`~15 min` earlier — shortly after 2net `צאת הכוכבים`, rounded up to a 5-min mark, e.g. `16:56` $\rightarrow$ **`17:00`**) followed by Hadlakat Nerot in Bet Knesset so congregants can return home promptly to light Chanukah candles |
+| **ערבית מוצאי שבת חנוכה** | $\text{round}_{5\text{ min}}(\text{צאת השבת} - 10\text{ min})$<br>*(בכפוף לכך שיהיה אחרי צאת הכוכבים)* | **הנחיה הלכתית:** *"עדיף להקדים ובלבד שיהיה אחרי צאת הכוכבים ויסתיים אחרי צאת שבת"*. הקדמה של כ-10 דק׳ לפני צאת השבת (למשל צאת הכוכבים `16:56`, צאת השבת `17:15` $\rightarrow$ ערבית ב-**`17:05`**) מבטיחה שהתפילה מתחילה לאחר צאת הכוכבים ומסתיימת לאחר צאת השבת, כך שהדלקת הנרות והבדלה מתקיימות לאחר צאת השבת |
 
 ### C. ימי חול של חנוכה (Weekdays of Chanukah)
 
